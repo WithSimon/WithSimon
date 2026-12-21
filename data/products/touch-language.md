@@ -7,6 +7,12 @@ category: Wearables
 date: 2021-08-01T00:00:00.000Z
 tags: [Wearables, Mobile App, Product Management, User Research, Emotional Technology]
 
+metric1Value: 25%
+metric1Label: Of touches had a meaning within three weeks
+metric2Value: +27%
+metric2Label: Daily touches in the first month
+metric3Value: +20%
+metric3Label: Touches per active user in the first month
 ---
 # Touch Language
 
