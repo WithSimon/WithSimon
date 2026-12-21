@@ -7,6 +7,10 @@ category: E-Commerce
 date: 2024-02-01T00:00:00.000Z
 tags:[SaaS, No-Code, E-commerce, Product Management, Marketing Automation]
 
+metric1Value: 500+
+metric1Label: Customers onboarded by Krepling
+metric2Value: $4.3M
+metric2Label: Pre-seed funding secured by Krepling
 ---
 # E-commerce Platform
 # 

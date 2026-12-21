@@ -37,9 +37,9 @@ for (const file of PAGES) {
     content = content.replace(headerPattern, headerHtml.trimStart() + '$3');
   }
 
-  // Replace footer block: from "<!-- Footer -->" only through the shared script (toggleMobileMenu + back-to-top).
-  // Preserve any page-specific scripts that follow (e.g. products.js, marquee on index).
-  const footerPattern = /(\s*)(<!--\s*Footer\s*-->[\s\S]*?toggleMobileMenu[\s\S]*?<\/script>)\s*/;
+  // Replace footer block: from "<!-- Footer -->" through </footer>.
+  // Preserve any page-specific scripts that follow (e.g. products.js).
+  const footerPattern = /(\s*)(<!--\s*Footer\s*-->[\s\S]*?<\/footer>)\s*/;
   if (footerPattern.test(content)) {
     content = content.replace(footerPattern, footerHtml.trimEnd() + '\n\n    ');
   }

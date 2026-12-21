@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 286" role="img" aria-labelledby="work-art-title work-art-desc">
+  <title id="work-art-title">Connection and experimentation</title>
+  <desc id="work-art-desc">Two Bond Touch-inspired bracelets exchange touch pulses beside the existing A/B experiment diagram.</desc>
+  <!-- Bond Touch: flat abstract wearables, drawn in the Atlantic palette. -->
+  <g id="bond-touch">
+    <!-- The first wearable, viewed from the side. -->
+    <g transform="rotate(-18 75 153)">
+      <rect x="35" y="67" width="80" height="172" rx="40"
+            fill="none" stroke="#10578e" stroke-width="21"/>
+      <!-- Face of the bracelet, with its illuminated touch surface. -->
+      <rect x="99" y="105" width="37" height="96" rx="15" fill="#10578e"/>
+      <rect x="126" y="120" width="6" height="66" rx="3" fill="#ff9516"/>
+    </g>
+    <!-- Communication: a rhythmic touch sequence, not a medical heartbeat. -->
+    <g fill="#ff9516">
+      <circle cx="142" cy="147" r="5"/>
+      <circle cx="157" cy="143" r="8"/>
+      <circle cx="170" cy="138" r="5"/>
+    </g>
+    <!-- The second wearable receives the same touch. -->
+    <g transform="rotate(18 245 133)">
+      <rect x="205" y="47" width="80" height="172" rx="40"
+            fill="none" stroke="#ed3324" stroke-width="21"/>
+      <rect x="184" y="85" width="37" height="96" rx="15" fill="#ed3324"/>
+      <rect x="188" y="100" width="6" height="66" rx="3" fill="#ff9516"/>
+    </g>
+  </g>
+  <!-- Original A/B illustration. Its paths and colors are unchanged. -->
+  <g id="experiment" transform="translate(324 0)">
+    <circle cx="16" cy="86" r="9" fill="#10578e"/>
+    <circle cx="16" cy="114" r="9" fill="#171513"/>
+    <circle cx="16" cy="142" r="9" fill="#ff9516"/>
+    <circle cx="16" cy="170" r="9" fill="#ed3324"/>
+    <circle cx="16" cy="198" r="9" fill="#10578e"/>
+    <circle cx="44" cy="86" r="9" fill="#171513"/>
+    <circle cx="44" cy="114" r="9" fill="#171513"/>
+    <circle cx="44" cy="142" r="9" fill="#171513"/>
+    <circle cx="44" cy="170" r="9" fill="#171513"/>
+    <circle cx="44" cy="198" r="9" fill="#171513"/>
+    <circle cx="72" cy="86" r="9" fill="#ff9516"/>
+    <circle cx="72" cy="114" r="9" fill="#171513"/>
+    <circle cx="72" cy="142" r="9" fill="#10578e"/>
+    <circle cx="72" cy="170" r="9" fill="#ed3324"/>
+    <circle cx="72" cy="198" r="9" fill="#ff9516"/>
+    <circle cx="100" cy="86" r="9" fill="#ed3324"/>
+    <circle cx="100" cy="114" r="9" fill="#171513"/>
+    <circle cx="100" cy="142" r="9" fill="#ed3324"/>
+    <circle cx="100" cy="170" r="9" fill="#171513"/>
+    <circle cx="100" cy="198" r="9" fill="#ed3324"/>
+    <path d="M124 142H143Q170 142 170 115V92Q170 68 194 68H230M143 142Q170 142 170 169V192Q170 216 194 216H230" stroke="#181714" stroke-width="4" fill="none"/>
+<circle cx="170" cy="142" r="10" fill="#ff9516"/>
+    <path d="M310 68H520M310 216H520" stroke="#181714" stroke-dasharray="3 7" stroke-width="2"/>
+<circle cx="270" cy="68" r="58" fill="#10578e"/>
+    <circle cx="270" cy="216" r="58" fill="#ed3324"/>
+<g fill="#fbf1e2" font-family="Atlantic, sans-serif" font-weight="700" font-size="54" text-anchor="middle">
+    <text x="270" y="87">A</text>
+    <text x="270" y="235">B</text>
+    </g>
+<path d="M366 68H528M366 216H528" stroke="#181714" stroke-width="3"/>
+<g fill="#10578e">
+    <path d="M374 67V43H400V67ZM412 67V15H438V67ZM450 67V29H476V67ZM488 67V50H514V67Z"/>
+    </g>
+<path fill="#ed3324" d="M374 215V191H400V215ZM412 215V174H438V215ZM450 215V143H476V215Z"/>
+    <path fill="#ff9516" d="M488 215V120H514V215Z"/>
+  </g>
+</svg>

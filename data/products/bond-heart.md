@@ -7,6 +7,12 @@ category: Wearables
 date: 2023-03-01T00:00:00.000Z
 tags: [Hardware, Wearables, B2C, Head of Product, LDRs]
 
+metric1Value: ~10%
+metric1Label: Increase in overall sales
+metric2Value: ~20%
+metric2Label: Of active Bond Touch users also used Bond Heart
+metric3Value: ~8
+metric3Label: Heartbeats per user per day
 ---
 # Bond Heart
 

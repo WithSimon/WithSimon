@@ -176,14 +176,18 @@ class ProductSystem {
         });
     }
 
-    // Calendar icon SVG
-    getCalendarIcon() {
-        return `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`;
+    industryClass(category) {
+        const key = String(category || '').toLowerCase();
+        if (key.includes('wearable')) return 'coral';
+        if (key.includes('e-commerce') || key.includes('ecommerce')) return 'gold';
+        return '';
     }
 
-    // Arrow icon SVG
-    getArrowIcon() {
-        return `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`;
+    productMetrics(product) {
+        return [1, 2, 3].map((i) => ({
+            value: String(product['metric' + i + 'Value'] ?? '').trim(),
+            label: String(product['metric' + i + 'Label'] ?? '').trim()
+        })).filter((m) => m.value && m.label);
     }
 
     // Render product card HTML (all dynamic content escaped)
@@ -192,25 +196,15 @@ class ProductSystem {
         const title = escapeHtml(product.title || '');
         const description = escapeHtml(product.description || '');
         const category = escapeHtml(product.category || 'Product');
+        const chipClass = this.industryClass(product.category);
         const thumb = product.thumbnail ? escapeHtml(product.thumbnail) : 'assets/img/placeholder-project.svg';
 
         return `
-            <a href="product.html?slug=${slug}" class="project-card">
-                <div class="project-image-wrapper">
-                    <img src="${thumb}"
-                         alt="${title}"
-                         class="project-image">
-                    <div class="project-overlay"></div>
-                    <span class="project-category">${category}</span>
-                    <div class="project-arrow">
-                        ${this.getArrowIcon()}
-                    </div>
-                </div>
-                <h3 class="project-title">${title}</h3>
-                <p class="project-description">${description}</p>
-                <div class="project-date">
-                    ${this.getCalendarIcon()} ${this.formatDate(product.date)}
-                </div>
+            <a class="card" data-cat="${category}" href="product.html?slug=${slug}">
+                <div class="photo"><img alt="${title}" src="${thumb}"></div>
+                <small><span class="industry${chipClass ? ' ' + chipClass : ''}">${category}</span> ${escapeHtml(this.formatDate(product.date))}</small>
+                <h3>${title} <span>↗</span></h3>
+                <p>${description}</p>
             </a>
         `;
     }
@@ -224,7 +218,7 @@ class ProductSystem {
 
         if (this.products.length === 0) {
             container.innerHTML = `
-                <div class="alert alert-warning" style="grid-column: 1 / -1;">
+                <div class="alert">
                     <p><strong>Unable to load products</strong></p>
                     <p>Please run a local web server to view products. Try: <code>python -m http.server 8000</code></p>
                 </div>
@@ -345,12 +339,12 @@ class ProductSystem {
             if (trimmedLine.startsWith('-') || trimmedLine.startsWith('•')) {
                 flushParagraph();
                 if (!inBulletList) {
-                    html += `<ul class="project-bullet-list">`;
+                    html += `<ul class="project-bullet-list" role="list">`;
                     inBulletList = true;
                 }
                 const bulletText = trimmedLine.replace(/^[-•]\s*/, '').trim();
                 html += `<li>
-                    <span class="bullet color-${color}"></span>
+                    <span class="bullet color-${color}" aria-hidden="true"></span>
                     <span>${escapeHtml(bulletText)}</span>
                 </li>`;
                 return;
@@ -376,134 +370,64 @@ class ProductSystem {
         const product = this.getProductBySlug(slug);
 
         if (!product) {
-            container.innerHTML = '<div class="alert alert-warning">Product not found.</div>';
+            container.innerHTML = '<div class="wrap case"><p class="alert">Product not found.</p></div>';
             return;
         }
 
         const tags = Array.isArray(product.tags) ? product.tags : [];
         const sections = this.parseMarkdownSections(product.content);
+        const metrics = this.productMetrics(product);
+        const category = escapeHtml(product.category || 'Product');
+        const chipClass = this.industryClass(product.category);
+        const title = escapeHtml(product.title || '');
+        const description = escapeHtml(product.description || '');
+        const thumb = product.thumbnail ? escapeHtml(product.thumbnail) : '';
 
-        // Update page title (safe: product is from our data)
         document.title = (product.title || 'Product') + ' | Simon Tadeu';
 
-        // Separate first section (full-width) from the rest (2-column grid)
-        const [contextSection, ...otherSections] = sections;
+        const recapHtml = metrics.length
+            ? `<dl class="recap">${metrics.map((m) => `<div><dt>${escapeHtml(m.label)}</dt><dd>${escapeHtml(m.value)}</dd></div>`).join('')}</dl>`
+            : '';
+        const photoHtml = thumb
+            ? `<div class="photo"><img alt="${title}" src="${thumb}"></div>`
+            : '';
+        const showcaseHtml = (photoHtml || recapHtml)
+            ? `<div class="showcase">${photoHtml}${recapHtml}</div>`
+            : '';
 
-        // Tag icon SVG
-        const tagIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>`;
+        const timelineHtml = sections.map((section, i) =>
+            `<a href="#part${i}">${escapeHtml(section.title)}</a>`
+        ).join('');
 
-        // Arrow left icon SVG
-        const arrowLeftIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`;
-
-        // Calendar icon SVG
-        const calendarIcon = this.getCalendarIcon();
-
-        let html = `
-            <!-- Back Navigation -->
-            <section class="project-detail-hero section-padding">
-                <div class="container">
-                    <a href="my-work.html" class="back-link">
-                        ${arrowLeftIcon}
-                        Back to Projects
-                    </a>
-
-                    <!-- Meta Info -->
-                    <div class="project-detail-meta">
-                        <span class="project-detail-badge">${escapeHtml(product.category || 'Product')}</span>
-                        <span class="project-detail-date">
-                            ${calendarIcon} ${this.formatDate(product.date)}
-                        </span>
-                    </div>
-
-                    <!-- Title -->
-                    <h1 class="project-detail-title">${escapeHtml(product.title || '')}</h1>
-
-                    <!-- Description -->
-                    <p class="project-detail-description">${escapeHtml(product.description || '')}</p>
-
-                    <!-- Tags -->
-                    <div class="project-detail-tags">
-                        ${tags.map(tag => `<span class="project-detail-tag">${tagIcon} ${escapeHtml(tag)}</span>`).join('')}
-                    </div>
-                </div>
+        const articleHtml = sections.map((section, i) => `
+            <section id="part${i}">
+                <h2>${escapeHtml(section.title)}</h2>
+                ${this.renderStyledContent(section.content, section.color)}
             </section>
+        `).join('');
 
-            <!-- Hero Image -->
-            ${product.thumbnail ? `
-            <section class="project-detail-image">
-                <div class="container">
-                    <div class="project-detail-image-wrapper">
-                        <img src="${escapeHtml(product.thumbnail)}" alt="${escapeHtml(product.title || '')}">
-                        <div class="project-detail-image-overlay"></div>
-                    </div>
+        container.innerHTML = `
+            <div class="wrap case">
+                <a href="my-work.html">← Back to Projects</a>
+                <div class="meta"><span class="industry${chipClass ? ' ' + chipClass : ''}">${category}</span> ${escapeHtml(this.formatDate(product.date))}</div>
+                <h1>${title}</h1>
+                <p class="lead">${description}</p>
+                ${tags.length ? `<div class="tags">${tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
+                ${showcaseHtml}
+                <div class="reading">
+                    <aside aria-label="Case study timeline">${timelineHtml}</aside>
+                    <article class="article">
+                        ${articleHtml}
+                        <div class="pager"></div>
+                        <a class="next" href="my-work.html">← Back to My Work</a>
+                    </article>
                 </div>
-            </section>
-            ` : ''}
+            </div>
         `;
 
-        // Context Section - Full Width (if exists)
-        if (contextSection) {
-            html += `
-            <section style="padding-top: 2rem; padding-bottom: 1.5rem;">
-                <div class="container">
-                    <div class="project-section-card full-width" style="border: 1px solid hsl(270, 70%, 65%, 0.4);">
-                        <div class="project-section-header color-${contextSection.color}">
-                            <div class="project-section-icon">${contextSection.icon}</div>
-                            <h2 class="project-section-title">${escapeHtml(contextSection.title)}</h2>
-                        </div>
-                        <div class="project-section-content">
-                            ${this.renderStyledContent(contextSection.content, contextSection.color)}
-                        </div>
-                    </div>
-                </div>
-            </section>
-            `;
+        if (typeof window.initCaseTimeline === 'function') {
+            window.initCaseTimeline();
         }
-
-        // Two-Column Grid for Remaining Sections
-        if (otherSections.length > 0) {
-            html += `
-            <section style="padding-top: 0; padding-bottom: 0;">
-                <div class="container">
-                    <div class="project-sections-grid">
-                        ${otherSections.map(section => {
-                            const borderColor = section.color === 'info' ? 'hsl(270, 70%, 65%, 0.4)' :
-                                               section.color === 'main' ? 'hsl(340, 85%, 65%, 0.4)' :
-                                               section.color === 'secondary' ? 'hsl(25, 90%, 58%, 0.4)' :
-                                               'hsl(45, 90%, 55%, 0.4)';
-                            return `
-                            <div class="project-section-card" style="border: 1px solid ${borderColor};">
-                                <div class="project-section-header color-${section.color}">
-                                    <div class="project-section-icon">${section.icon}</div>
-                                    <h2 class="project-section-title">${escapeHtml(section.title)}</h2>
-                                </div>
-                                <div class="project-section-content">
-                                    ${this.renderStyledContent(section.content, section.color)}
-                                </div>
-                            </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-            </section>
-            `;
-        }
-
-        // Footer with back button
-        html += `
-            <section class="section-padding" style="padding-bottom: 4rem;">
-                <div class="container">
-                    <div class="product-footer">
-                        <a href="my-work.html" class="btn btn-secondary">
-                            ${arrowLeftIcon}
-                            Back to My Work
-                        </a>
-                    </div>
-                </div>
-            </section>
-        `;
-
-        container.innerHTML = html;
     }
 
     // Render featured products on home page (limit to 3 most recent)
@@ -516,11 +440,7 @@ class ProductSystem {
         const featuredProducts = this.products.slice(0, 3);
 
         if (featuredProducts.length === 0) {
-            container.innerHTML = `
-                <p style="text-align: center; color: var(--muted-foreground); grid-column: 1 / -1;">
-                    No products available yet.
-                </p>
-            `;
+            container.innerHTML = `<p>No products available yet.</p>`;
             return;
         }
 
