@@ -142,3 +142,11 @@ header nav a:last-of-type{margin-top:14px;text-align:center;padding:15px 20px;fo
 @media(max-width:760px){
 .work-art-desktop{display:none}
 }
+
+/* Contact form states */
+.gotcha{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0 0 16px;line-height:1.5;font-weight:700}
+.form-status:focus{outline:3px solid #1977b4;outline-offset:5px}
+.form-status.is-error{color:var(--red)}
+.form-status.is-success{color:#277356}
+.contact .btn:disabled{opacity:.55;cursor:wait}

@@ -7,3 +7,6 @@ nimbalyst-local/
 # Working files
 duck-preview.html
 skills.md
+
+# Vercel CLI local link
+.vercel

@@ -43,14 +43,99 @@
         });
     }
 
+    function pageStem(value) {
+        var name = String(value || '').split('/').pop().split('?')[0].split('#')[0];
+        name = name.replace(/\.html$/i, '');
+        return !name || name === 'index' ? 'index' : name;
+    }
+
     function markActiveNav() {
-        var path = (window.location.pathname.split('/').pop() || 'index.html');
-        if (path === '' || path === '/') path = 'index.html';
-        if (path === 'product.html') path = 'my-work.html';
+        var path = pageStem(window.location.pathname);
+        if (path === 'product') path = 'my-work';
         document.querySelectorAll('header nav a').forEach(function (a) {
-            var href = (a.getAttribute('href') || '').replace(/^.*\//, '');
-            if (href === path) a.setAttribute('aria-current', 'page');
+            if (pageStem(a.getAttribute('href')) === path) a.setAttribute('aria-current', 'page');
             else a.removeAttribute('aria-current');
+        });
+    }
+
+    function initContactForm() {
+        var form = document.querySelector('#contact-form');
+        if (!form) return;
+        var button = form.querySelector('button[type="submit"]');
+        var label = button && button.querySelector('.btn-label');
+        var success = document.querySelector('#form-success');
+        var error = document.querySelector('#form-error');
+        var defaultLabel = label ? label.textContent : 'Send Message';
+        var sending = false;
+
+        function hide(el) {
+            if (el) el.hidden = true;
+        }
+
+        function show(el, text) {
+            if (!el) return;
+            el.hidden = false;
+            el.textContent = text;
+            el.focus();
+        }
+
+        form.addEventListener('input', function () {
+            hide(success);
+        });
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (sending) return;
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            var action = form.getAttribute('action') || '';
+            hide(success);
+            hide(error);
+
+            if (/\/f\/FORM_ID\/?$/.test(action)) {
+                show(error, 'This form is not connected yet. Your text is still here. Please use the email link below.');
+                return;
+            }
+
+            sending = true;
+            form.setAttribute('aria-busy', 'true');
+            if (button) button.disabled = true;
+            if (label) label.textContent = 'Sending…';
+
+            fetch(action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json' }
+            }).then(function (response) {
+                if (response.ok) {
+                    form.reset();
+                    show(success, "Message sent. Thanks for getting in touch. I'll reply soon.");
+                    return;
+                }
+                return response.json().catch(function () { return {}; }).then(function (data) {
+                    if (response.status === 429) {
+                        show(error, 'Too many messages were sent just now. Wait a minute, then try again. Your text is still here.');
+                        return;
+                    }
+                    var detail = '';
+                    if (data && Array.isArray(data.errors)) {
+                        detail = data.errors.map(function (item) {
+                            return item && item.message ? String(item.message) : '';
+                        }).filter(Boolean).join(' ');
+                    }
+                    show(error, detail || 'The message could not be sent. Your text is still here. Please try again.');
+                });
+            }).catch(function () {
+                show(error, 'The message could not be sent. Your text is still here. Please try again.');
+            }).then(function () {
+                sending = false;
+                form.removeAttribute('aria-busy');
+                if (button) button.disabled = false;
+                if (label) label.textContent = defaultLabel;
+            });
         });
     }
 
@@ -219,6 +304,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         markActiveNav();
+        initContactForm();
         initCaseTimeline();
         if (location.search === '?menu=1' && innerWidth <= 760) menu(true);
     });
