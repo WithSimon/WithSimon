@@ -10,7 +10,7 @@ This is a professional portfolio and CV site showcasing:
 - **Projects**: Case studies in **My Work** — each product has its own detail page built from markdown
 - **About**: Personal background and story (timeline/career journey to come)
 - **My Thoughts**: Articles and reflections (content coming soon)
-- **Get In Touch**: Contact form and links (Netlify form, CV download, email)
+- **Get In Touch**: Formspree contact form and CV download
 
 ## Purpose
 
@@ -152,8 +152,6 @@ Then open `http://localhost:8000/` (home) or `http://localhost:8000/my-work.html
 
 The **Get In Touch** page (`hire-me.html`) posts the contact form to [Formspree](https://formspree.io) without leaving the page. It also links to the CV (`assets/files/CV.pdf`).
 
-The published address is still **hello@withsimon.com**. Leave that `mailto` link and the visible address as they are until a replacement inbox is confirmed and working.
-
 ## Deployment
 
 The site is static HTML, CSS, and JavaScript. Vercel serves the repository root. There is no production build. `node build.js` only refreshes the shared header and footer after you edit `partials/`, and the pages already include that markup.
@@ -178,10 +176,6 @@ The form posts to `https://formspree.io/f/xeakpjdz`. That address is the `action
 3. Optional: in Formspree, restrict submissions to the Vercel hostname while testing, then add `withsimon.me` when DNS moves.
 
 There is no Netlify config left in this repository. The contact form no longer uses `data-netlify`, `netlify-honeypot`, or a `form-name` field.
-
-### Address to replace later
-
-`hello@withsimon.com` is still published on Get In Touch. Do not put a new address on the site until that inbox is confirmed.
 
 ---
 
