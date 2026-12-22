@@ -150,7 +150,38 @@ Then open `http://localhost:8000/` (home) or `http://localhost:8000/my-work.html
 
 ## Get In Touch
 
-The **Get In Touch** page (`hire-me.html`) has a Netlify contact form, a link to download the CV (`assets/files/CV.pdf`), and the email hello@withsimon.com.
+The **Get In Touch** page (`hire-me.html`) posts the contact form to [Formspree](https://formspree.io) without leaving the page. It also links to the CV (`assets/files/CV.pdf`).
+
+The published address is still **hello@withsimon.com**. Leave that `mailto` link and the visible address as they are until a replacement inbox is confirmed and working.
+
+## Deployment
+
+The site is static HTML, CSS, and JavaScript. Vercel serves the repository root. There is no production build. `node build.js` only refreshes the shared header and footer after you edit `partials/`, and the pages already include that markup.
+
+`vercel.json` sets the framework to Other, turns on clean URLs, and leaves trailing slashes off. `/my-work` is served from `my-work.html`, and a request for `/my-work.html` redirects to `/my-work`. Query strings on project pages, such as `product.html?slug=bond-heart`, are preserved. Asset, markdown, and PDF paths stay relative to the site root, which is what the project pages need when the address has no trailing slash.
+
+Do not change the live DNS for `withsimon.me`, and do not disconnect the current Netlify site, until the Vercel deployment and the contact form have both been checked.
+
+### Put it on Vercel
+
+1. Import this repository into a Vercel project on the Hobby plan.
+2. Confirm the project uses the settings from `vercel.json`: Framework Preset **Other**, no install command, and no build command. The output is the repository root.
+3. Deploy and test the `*.vercel.app` URL. Check Home, Projects, a project page, My Thoughts, About, Get In Touch, the CV download, and the menu on a phone-width window.
+4. Add the production domain `withsimon.me` in Vercel only when you are ready to switch. Point DNS after that test, not before.
+
+### Contact form
+
+The form posts to `https://formspree.io/f/xeakpjdz`. That address is the `action` on the form in `hire-me.html`. The page submits it with `fetch` and asks for JSON, so the visitor stays on Get In Touch.
+
+1. In Formspree, set the notification inbox. Keep the form fields named `name`, `email`, `subject`, and `message`. Formspree uses `email` as the Reply-To address and `subject` as the email subject.
+2. Submit the form once from the Vercel URL. Confirm the message arrives, that Reply in your mail client addresses the visitor, and that the page stays on Get In Touch with a confirmation. The first submission can also be the step Formspree uses to activate the form.
+3. Optional: in Formspree, restrict submissions to the Vercel hostname while testing, then add `withsimon.me` when DNS moves.
+
+There is no Netlify config left in this repository. The contact form no longer uses `data-netlify`, `netlify-honeypot`, or a `form-name` field.
+
+### Address to replace later
+
+`hello@withsimon.com` is still published on Get In Touch. Do not put a new address on the site until that inbox is confirmed.
 
 ---
 
